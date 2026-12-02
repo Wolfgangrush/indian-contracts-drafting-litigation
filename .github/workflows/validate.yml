@@ -23,7 +23,7 @@ jobs:
               if k not in p:
                   errors.append(f\"Missing required key: {k}\")
           if \"repository\" in p and not isinstance(p[\"repository\"], str):
-              errors.append(f\"repository field must be string, got {type(p[\"repository\"]).__name__}\")
+              errors.append(f\"repository field must be string, got {type(p['repository']).__name__}\")
           if errors:
               print(\"\n\".join(errors))
               sys.exit(1)
