@@ -34,7 +34,7 @@ operative_clauses:
   - "Two Indian Parties + Foreign Seat — permissible post-PASL Wind Solutions v. GE Power (2021) 7 SCC 1; verify by seat choice"
 mandatory_boilerplate:
   - severability
-stamp_position: "Standalone Arbitration Agreement — Article 5 (Agreement) of the applicable State Stamp Act, typically ₹100-500. When embedded as a clause in a stamped contract, the clause is governed by the contract's stamping."
+stamp_position: "Standalone Arbitration Agreement — {{applicable_article}} (Agreement) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/). When embedded as a clause in a stamped contract, the clause is governed by the contract's stamping."
 registration_position: "Not compulsorily registrable."
 ```
 

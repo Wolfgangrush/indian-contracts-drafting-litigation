@@ -26,21 +26,21 @@ Visit the live site: <a href="https://wolfgangrush.github.io">wolfgangrush.githu
 >
 > This software generates assistive drafts and suggestions only. Every legal claim, citation, statute reference, procedural step, deadline calculation, and ground of relief must be independently verified by a qualified human practitioner before filing, advising a client, or relying on the output. The publisher accepts no liability for outputs used without verification.
 
-> 🛡️ **Privacy primitive — Reader agent invokes the gateway:** This drafting plugin's **Reader agent** (the first agent in the 6-agent pipeline) calls [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) (MIT · wolfgang_rush) on the user's case folder BEFORE any cloud-LLM call. Real client names · government IDs · case numbers · phone numbers · currency amounts are replaced with placeholders (`[PERSON_1]` · `[AADHAAR_1]` · `[CASE_NO_1]` · etc.) in a session-scoped in-memory token map that never touches disk. Downstream agents (Format · Drafter · Verifier · Refiner) work entirely on the sanitized text. The **Overseer agent** (the final agent) calls `desanitize()` to restore real values in the final pleading before it reaches the file system. Cloud LLM vendors never see your client's real PII.
+> 🛡️ **Client confidentiality notice — read before loading client files:** The case and deal documents you load into this plugin are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. Any `[Placeholder]` labels in `deal-facts.md` are a **drafting aid only, NOT a privacy control** — downstream agents read `deal-facts.md` and see the real values. If confidentiality requires it, remove or mask client identifiers before loading documents (as an optional manual step, you can use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand beforehand).
 
 
 ## 🚀 Install — wolfgang_rush marketplace
 
-This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolfgangrush/wolfgang-rush-marketplace) — 14 Indian-court drafting plugins distributed via one Claude Code marketplace.
+This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolfgangrush/wolfgang-rush-marketplace) — 13 Indian legal-drafting plugins distributed via one Claude Code marketplace.
 
-**Via Claude Code (CLI) — recommended for the plugin family:**
+**Via Claude Code (CLI) — primary installation method:**
 
 ```bash
 /plugin marketplace add Wolfgangrush/wolfgang-rush-marketplace
 /plugin install indian-contracts-drafting@wolfgang-rush
 ```
 
-**Via Claude Desktop:** see the [Installation](#installation) section below for the `.zip` upload flow.
+See the [Installation](#installation) section below for local `git clone` setup and `.docx` rendering dependencies (`pandoc` and `python-docx`).
 
 ---
 
@@ -55,7 +55,7 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 5. [Your first contract — step-by-step walkthrough](#your-first-contract--step-by-step-walkthrough)
 6. [The `contract-config.md` file](#the-contract-configmd-file)
 7. [Built-in compliance disciplines](#built-in-compliance-disciplines)
-8. [Privacy firewall — extra discipline for commercial content](#privacy-firewall--extra-discipline-for-commercial-content)
+8. [Client confidentiality and placeholder labels](#client-confidentiality-and-placeholder-labels)
 9. [Why MIT License](#why-mit-license)
 10. [Sibling plugins](#sibling-plugins)
 11. [Why this exists](#why-this-exists)
@@ -71,15 +71,15 @@ This plugin is part of the [wolfgang_rush plugin family](https://github.com/Wolf
 
 ## What this plugin does
 
-This plugin lets an Indian advocate, sitting inside the Claude Desktop application, point at a deal folder on disk and obtain a complete contract / conveyancing instrument / estate document in `.docx` form — Parties, Recitals, Definitions, Operative Clauses, Reps and Warranties, Covenants, Term and Termination, Indemnity, Limitation of Liability, Confidentiality, Dispute Resolution + Arbitration, Governing Law, Notices, Boilerplate, Signatures, Stamping note, Registration note — formatted in the parties' chosen jurisdiction and stamp / registration regime, sourced from a `contract-config.md` file the user places in the deal folder.
+This plugin lets an Indian advocate, using Claude Code (or Gemini CLI), point at a deal folder on disk and obtain a complete contract / conveyancing instrument / estate document in `.docx` form — Parties, Recitals, Definitions, Operative Clauses, Reps and Warranties, Covenants, Term and Termination, Indemnity, Limitation of Liability, Confidentiality, Dispute Resolution + Arbitration, Governing Law, Notices, Boilerplate, Signatures, Stamping note, Registration note — formatted in the parties' chosen jurisdiction and stamp / registration regime, sourced from a `contract-config.md` file the user places in the deal folder.
 
 The pipeline is six agents running in sequence:
 
-1. **Reader** — extracts deal-points (parties, consideration, term, performance obligations, jurisdictional anchors, stamp position, registration position, DPDP position) from the deal folder with a per-document audit log, and applies the **contract-specific privacy firewall** (every party name, key person, and commercially-sensitive figure — consideration, salary, equity %, share count — substituted with structural placeholders before downstream AI processing; the placeholder → real-value mapping is stored locally on the user's machine only).
+1. **Reader** — extracts deal-points (parties, consideration, term, performance obligations, jurisdictional anchors, stamp position, registration position, DPDP position) from the deal folder with a per-document audit log, and records structural `[Placeholder]` labels in `deal-facts.md` as a drafting aid (NOT a privacy control — the AI model sees the loaded documents and real values).
 2. **Format** — loads the case-type skill template, reads the user's `contract-config.md`, and pre-substitutes governing law / arbitration seat / arbitration institution / exclusive jurisdiction / stamp State / registration State into a `format-shell.md` ready for the Drafter.
 3. **Drafter** — writes the actual contract. Parties block, Recitals (WHEREAS clauses), Definitions, Operative Clauses (case-type-specific), Reps and Warranties, Covenants, Term and Termination, Indemnity, Limitation of Liability, Confidentiality, Dispute Resolution + Arbitration, Governing Law and Jurisdiction, Notices, Boilerplate, Signatures, Stamping note, Registration note.
-4. **Verifier** — anti-hallucination firewall **plus** stamp-duty discipline **plus** Registration Act discipline **plus** Section 10 Indian Contract Act essentials check **plus** Suraj Lamp discipline **plus** DPDP-clause discipline **plus** arbitration-clause workability check. Flags fabricated parties / dates / consideration / property descriptions, mis-cited sections, hallucinated case citations, stamp-duty mismatch against the applicable State Stamp Act schedule, compulsory-registration miscall, missing Section 10 ICA essentials, Suraj Lamp violations (any GPA-type instrument purporting to convey title), missing DPDP clauses where personal data is handled, defective arbitration clauses.
-5. **Refiner** — applies Verifier flags, polishes language to Indian-contract formal register, enforces internal numbering and defined-term consistency, strips AI-style markers, and re-substitutes real party names and commercial figures into the final `.docx` (strictly on the user's local machine — the underlying AI never holds real values).
+4. **Verifier** — anti-hallucination firewall **plus** stamp-duty discipline **plus** Registration Act discipline **plus** Section 10 Indian Contract Act essentials check **plus** Suraj Lamp discipline **plus** DPDP-clause discipline **plus** arbitration-clause workability check. Flags fabricated parties / dates / consideration / property descriptions, mis-cited sections, hallucinated case citations, stamp-duty mismatch against the user-supplied State Stamp Act PDF in `laws/`, compulsory-registration miscall, missing Section 10 ICA essentials, Suraj Lamp violations (any GPA-type instrument purporting to convey title), missing DPDP clauses where personal data is handled, defective arbitration clauses.
+5. **Refiner** — applies Verifier flags, polishes language to Indian-contract formal register, enforces internal numbering and defined-term consistency, strips AI-style markers, and substitutes real party names and commercial figures from `deal-facts.md` into `draft-v2.md` and `draft-v2.docx`.
 6. **Overseer** — reads the polished draft with an opposing-party / opposing-counsel lens. Flags asymmetric clauses, attackable indemnity carve-outs, missing standard reps, weak termination triggers, IP-assignment vulnerabilities, missing change-of-control, missing audit rights, weak confidentiality survival, vulnerable governing-law / arbitration choices, unworkable force majeure, ambiguous notice provisions, missing anti-bribery / sanctions / compliance clauses for cross-border deals, missing DPDP flowdowns, missing stamp + registration discipline.
 
 The output is what an advocate would put before parties for execution. **Not a template. Not a checklist. A contract** — ready for the advocate's review, professional verification, signature, stamping, and (where applicable) registration.
@@ -132,7 +132,7 @@ The plugin ships **ten case-type skills**.
 
 ### Shared infrastructure skills
 
-- **`_drafting_common`** — anti-pollution rules, contract-specific privacy firewall, AI-style-marker blacklist, citation discipline, **Indian Stamp Act 1899 + State Stamp Act discipline**, **Registration Act 1908 + TOPA Section 17 / 53A compulsory-registration discipline**, **Section 10 Indian Contract Act essentials check**, **Suraj Lamp discipline**, **DPDP Act 2023 clause discipline**, **Arbitration and Conciliation Act 1996 discipline**.
+- **`_drafting_common`** — anti-pollution rules, untrusted-input isolation, placeholder-labelling drafting convention, AI-style-marker blacklist, citation discipline, **Indian Stamp Act 1899 + State Stamp Act discipline**, **Registration Act 1908 (Sections 17 & 49) + TOPA Section 53A compulsory-registration discipline**, **Section 10 Indian Contract Act essentials check**, **Suraj Lamp discipline**, **DPDP Act 2023 clause discipline**, **Arbitration and Conciliation Act 1996 discipline**.
 - **`_contract_drafting_base`** — universal Indian-contract pleading skeleton (Title, Parties block, Recitals, Definitions, Operative Clauses, Reps and Warranties, Covenants, Term and Termination, Indemnity, Limitation of Liability, Confidentiality, Dispute Resolution + Arbitration, Governing Law and Jurisdiction, Notices, Boilerplate, Signatures, Stamping note, Registration note).
 
 ---
@@ -141,53 +141,54 @@ The plugin ships **ten case-type skills**.
 
 | Agent | What it reads | What it writes | Key contract-domain specialisation |
 |---|---|---|---|
-| **`reader`** | Every file in the deal folder + the case-type skill's `deal-facts-questions.md` | `deal-facts.md` with per-document audit log + `annexure-candidates.md` + `missing-laws.md` | Privacy firewall — substitutes party names + key persons + commercially-sensitive figures (consideration, salary, equity %, share count) before downstream AI processing; mapping stored locally only |
-| **`format`** | `deal-facts.md` + `contract-config.md` + case-type SKILL.md + `_contract_drafting_base` | `format-shell.md` with governing-law / arbitration-seat / exclusive-jurisdiction / stamp-State / registration-State pre-substituted | Identifies mandatory vs optional boilerplate for the contract type |
-| **`drafter`** | `deal-facts.md` + `format-shell.md` + case-type SKILL.md + `_contract_drafting_base` + law PDFs | `draft-v1.md` + `draft-v1.docx` | Writes Title + Parties + Recitals + Definitions + Operative Clauses + Reps/Warranties/Covenants + Term/Termination + Indemnity + Limitation of Liability + Confidentiality + Dispute Resolution + Governing Law + Notices + Boilerplate + Signatures + Stamping/Registration notes |
-| **`verifier`** | `draft-v1.md` + `deal-facts.md` + `contract-config.md` + law PDFs | `verification-report.md` | Anti-hallucination + stamp-duty cross-foot against State Stamp Act schedule + Registration Act compulsory-registration check + Section 10 ICA essentials + Suraj Lamp discipline + DPDP-clause check + arbitration-clause workability check |
-| **`refiner`** | `draft-v1.md` + `verification-report.md` + `contract-config.md` + `deal-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian-contract formal register + internal numbering / cross-reference / defined-term consistency + privacy-firewall reversal (real values re-substituted from local mapping into final `.docx`) |
+| **`reader`** | Every file in the deal folder + the case-type skill's `SKILL.md` | `deal-facts.md` with per-document audit log + `annexure-candidates.md` + `missing-laws.md` | Records `[Placeholder]` labels in `deal-facts.md` as a drafting aid (NOT a privacy control — loaded documents and real values are sent to the AI model) |
+| **`format`** | `deal-facts.md` + `contract-config.md` + case-type `SKILL.md` + `_contract_drafting_base` | `format-shell.md` with governing-law / arbitration-seat / exclusive-jurisdiction / stamp-State / registration-State pre-substituted | Identifies mandatory vs optional boilerplate for the contract type |
+| **`drafter`** | `deal-facts.md` + `format-shell.md` + case-type `SKILL.md` + `_contract_drafting_base` + law PDFs | `draft-v1.md` + `draft-v1.docx` | Writes Title + Parties + Recitals + Definitions + Operative Clauses + Reps/Warranties/Covenants + Term/Termination + Indemnity + Limitation of Liability + Confidentiality + Dispute Resolution + Governing Law + Notices + Boilerplate + Signatures + Stamping/Registration notes |
+| **`verifier`** | `draft-v1.md` + `deal-facts.md` + `contract-config.md` + law PDFs | `verification-report.md` | Anti-hallucination + stamp-duty cross-foot against user-supplied State Stamp Act PDF in `laws/` + Registration Act compulsory-registration check + Section 10 ICA essentials + Suraj Lamp discipline + DPDP-clause check + arbitration-clause workability check |
+| **`refiner`** | `draft-v1.md` + `verification-report.md` + `contract-config.md` + `deal-facts.md` | `draft-v2.md` + `draft-v2.docx` | Polish to Indian-contract formal register + internal numbering / cross-reference / defined-term consistency + substitutes real values from `deal-facts.md` into `draft-v2` |
 | **`overseer`** | `draft-v2.md` + `deal-facts.md` + `contract-config.md` | `opposing-notes.md` + `final-draft.docx` | Opposing-party critique — asymmetric clauses, indemnity carve-outs, missing reps, termination triggers, IP-assignment gaps, change-of-control, audit rights, confidentiality survival, governing-law vulnerabilities, force majeure, notices, anti-bribery / sanctions, DPDP flowdown, stamp + registration discipline |
 
 ---
 
 ## Installation
 
-This is a Claude-compatible plugin in the Anthropic plugin format, designed to run inside the **Claude Desktop application** (available at <https://claude.ai/download>). The plugin folder location depends on your OS:
+This plugin uses the Anthropic Claude Code plugin format (`.claude-plugin/plugin.json`) and runs locally inside **Claude Code (CLI)** (or via Gemini CLI using `README_GEMINI.md`).
 
-| OS | Plugin folder path |
-|---|---|
-| **macOS** | `~/Library/Application Support/Claude/plugins/` |
-| **Windows** | `%APPDATA%\Claude\plugins\` (typically `C:\Users\<you>\AppData\Roaming\Claude\plugins\`) |
-| **Linux** | `~/.config/Claude/plugins/` |
-
-Clone the plugin into that folder:
+### 1. Install the plugin in Claude Code
 
 ```bash
-# macOS / Linux
-mkdir -p ~/Library/Application\ Support/Claude/plugins   # adjust per OS table
-cd ~/Library/Application\ Support/Claude/plugins
-git clone https://github.com/Wolfgangrush/indian-contracts-drafting-litigation.git indian-contracts-drafting
-
-# Windows (PowerShell)
-mkdir -Force $env:APPDATA\Claude\plugins
-cd $env:APPDATA\Claude\plugins
-git clone https://github.com/Wolfgangrush/indian-contracts-drafting-litigation.git indian-contracts-drafting
+/plugin marketplace add Wolfgangrush/wolfgang-rush-marketplace
+/plugin install indian-contracts-drafting@wolfgang-rush
 ```
 
-Restart the Claude Desktop application. The plugin is auto-discovered on the next session start.
+For local development or manual checkout:
 
-### Anthropic Plugin Marketplace (when available)
+```bash
+git clone https://github.com/Wolfgangrush/indian-contracts-drafting-litigation.git indian-contracts-drafting
+claude --plugin-dir ./indian-contracts-drafting
+```
 
-When the plugin lands on the Anthropic Plugin Marketplace, you will be able to install it from inside the application's plugin browser without `git`. Until then, the manual clone steps above are canonical.
+### 2. Install `.docx` rendering dependencies
+
+The `.md` → `.docx` conversion scripts (`pair_md_to_docx.sh`, `fix_docx_tables.py`, `build_reference_docx.py`) require **`pandoc`** and **`python-docx`**:
+
+```bash
+pip install -r requirements.txt    # installs python-docx
+# Also install pandoc using your OS package manager:
+# macOS: brew install pandoc
+# Ubuntu/Debian: sudo apt-get install pandoc
+```
 
 ### Verifying the install
 
-In a Claude session, type:
+In a Claude Code session, type:
 
 - *"draft MSA"* — triggers `commercial-service-agreement-draft`
 - *"draft NDA"* — triggers `nda-draft`
+- *"draft employment agreement"* — triggers `employment-agreement-draft`
 - *"draft lease deed"* — triggers `lease-deed-draft`
 - *"draft sale deed"* — triggers `sale-deed-draft`
+- *"draft GPA"* — triggers `gpa-spa-draft`
 - *"draft SHA"* — triggers `shareholders-agreement-draft`
 - *"draft will"* — triggers `will-draft`
 - *"draft loan agreement"* — triggers `loan-agreement-draft`
@@ -241,9 +242,9 @@ parties:
 personal_data_handled: true             # triggers DPDP-clause discipline
 ```
 
-### Step 3 — open the deal folder in Claude
+### Step 3 — open the deal folder in Claude Code
 
-In the Claude Desktop application, point Claude at the deal folder using the application's file-browser feature.
+Start Claude Code inside (or pointing at) the deal folder.
 
 ### Step 4 — invoke the skill
 
@@ -251,7 +252,7 @@ In the Claude Desktop application, point Claude at the deal folder using the app
 draft MSA
 ```
 
-The Reader will walk every file, write `deal-facts.md` with the parties, the proposed scope, fees, and commercial intent, identify schedule candidates, apply the privacy firewall (party names → `[Service Provider]` / `[Customer]`, fees → `[Fee-Per-Quarter]`, etc.), and halt if any required law PDF is missing.
+The Reader will walk every file, write `deal-facts.md` with the parties, the proposed scope, fees, and commercial intent, identify schedule candidates, record `[Placeholder]` labels as a drafting aid (NOT a privacy control — remove or mask sensitive client identifiers beforehand if confidentiality requires it), and halt if any required law PDF is missing.
 
 Verify `deal-facts.md`. Save.
 
@@ -261,7 +262,7 @@ Verify `deal-facts.md`. Save.
 
 - `draft-v1.docx` — initial draft
 - `verification-report.md` — Verifier flags (stamp-duty cross-foot, DPDP-clause check, arbitration-clause workability, Section 10 ICA essentials)
-- `draft-v2.docx` — Refiner output (real party names re-substituted from local mapping)
+- `draft-v2.docx` — Refiner output (real party names substituted from `deal-facts.md`)
 - `opposing-notes.md` — Overseer critique
 - `final-draft.docx` — for your review
 
@@ -284,7 +285,7 @@ arbitration_language: "English"
 exclusive_jurisdiction: "the courts at [city]"
 stamp_state: "Maharashtra" | "Karnataka" | "Tamil Nadu" | "Delhi" | "[other State]"
 registration_state: "[State where the Sub-Registrar's office is located]" | "Not applicable"
-contract_type: "MSA" | "NDA" | "EMP" | "LEASE" | "LL" | "SALE" | "GPA" | "SPA" | "SHA" | "WILL" | "LOAN" | "ARB"
+contract_type: "MSA" | "NDA" | "EMP" | "IC" | "LEASE" | "LL" | "SALE" | "GPA" | "SPA" | "SHA" | "WILL" | "LOAN" | "ARB"
 personal_data_handled: true | false    # triggers DPDP-clause discipline
 fema_ecb_applicable: true | false       # triggers FEMA External Commercial Borrowing overlay
 parties:
@@ -293,14 +294,16 @@ parties:
     party_jurisdiction: "[State / Country]"
 ```
 
+`contract_type` maps to `skills/<dir>/SKILL.md` as: `MSA` → `commercial-service-agreement-draft`, `NDA` → `nda-draft`, `EMP`/`IC` → `employment-agreement-draft`, `LEASE`/`LL` → `lease-deed-draft`, `SALE` → `sale-deed-draft`, `GPA`/`SPA` → `gpa-spa-draft`, `SHA` → `shareholders-agreement-draft`, `WILL` → `will-draft`, `LOAN` → `loan-agreement-draft`, `ARB` → `arbitration-clause-draft`.
+
 ---
 
 ## Built-in compliance disciplines
 
 The plugin enforces the following disciplines automatically:
 
-1. **Indian Stamp Act 1899 + State Stamp Act discipline** — Verifier cross-foots stamp duty against the applicable State Stamp Act schedule based on `stamp_state` + contract type + consideration.
-2. **Registration Act 1908 discipline** — Verifier flags compulsory-registration requirements under Section 17 read with Section 17 + 53A TOPA.
+1. **Indian Stamp Act 1899 + State Stamp Act discipline** — Verifier cross-foots stamp duty against the user-supplied State Stamp Act PDF in `laws/` based on `stamp_state` + contract type + consideration.
+2. **Registration Act 1908 discipline** — Verifier flags compulsory-registration requirements under Sections 17 and 49 of the Registration Act 1908 read with the applicable Transfer of Property Act 1882 provisions (such as Sections 53A, 54, 59, 107, and 123).
 3. **Section 10 Indian Contract Act essentials check** — every contract checked for free consent, consideration, competent parties, lawful object.
 4. **Suraj Lamp discipline** — Sale Deed alone conveys title to immovable property; GPA / SPA / Agreement-to-Sell-with-GPA cannot. The plugin refuses any GPA/SPA purporting to convey title.
 5. **DPDP Act 2023 clause discipline** — for any contract handling personal data, DPDP-compliant clauses (notice / consent / purpose-limitation / security / breach-notification / sub-processor controls) are inserted.
@@ -312,15 +315,14 @@ The plugin enforces the following disciplines automatically:
 
 ---
 
-## Privacy firewall — extra discipline for commercial content
+## Client confidentiality and placeholder labels
 
-Contract work routinely contains **commercially-sensitive material** — pricing, equity splits, salary numbers, customer lists, IP, trade secrets, KYC of authorised signatories. The plugin's privacy discipline is stricter than for litigation plugins:
+Contract work routinely contains **commercially-sensitive material** — pricing, equity splits, salary numbers, customer lists, IP, trade secrets, KYC of authorised signatories. Understand how data actually flows in this plugin:
 
-1. **Reader** substitutes every party name, key person, and commercially-sensitive figure (consideration, salary, equity %, share count, royalty rate, KPI thresholds) with structural placeholders before downstream AI processing.
-2. The placeholder → real-value mapping is stored in the header of `deal-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate only on placeholder-substituted content. The underlying AI runtime never holds raw commercial figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's local machine.
-5. `.gitignore` excludes `deal-facts.md` and `contract-config.md` so they cannot be committed accidentally.
+1. **All documents you load are sent to the AI model:** Case and deal files in `<deal-folder>` are read by the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures.
+2. **`[Placeholder]` labels are a drafting aid, NOT a privacy control:** Reader may assign structural placeholders (`[Party-1]`, `[Consideration]`) in `deal-facts.md` to help keep drafting structured, but the placeholder → real-value mapping sits in `deal-facts.md` and every downstream agent (`format`, `drafter`, `verifier`, `refiner`, `overseer`) reads `deal-facts.md` and sees the real values.
+3. **Manual pre-masking for confidential matters:** If client confidentiality requires it, remove or mask client identifiers before loading documents into the deal folder. As an optional manual step, you can use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand beforehand.
+4. `.gitignore` excludes `deal-facts.md` and `contract-config.md` so they cannot be committed accidentally.
 
 ---
 
@@ -349,7 +351,7 @@ Indian advocates, in-house counsel, and the mid-market law firms that draft the 
 
 ## Sibling plugins
 
-This plugin is one in the **wolfgang_rush** family of Indian legal-drafting plugins. All thirteen siblings ship under the same six-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) and the family-of-plugins doctrine — each plugin narrowly scoped to one practice area / forum:
+This plugin is one in the **wolfgang_rush** family of Indian legal-drafting plugins. All 13 plugins in the family ship under the same six-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) and the family-of-plugins doctrine — each plugin narrowly scoped to one practice area / forum:
 
 | Plugin | GitHub repo | Scope |
 |---|---|---|
@@ -383,7 +385,8 @@ This plugin encodes the Indian contract regime structurally.
 
 ## Roadmap
 
-- [x] **v0.1.0-alpha (current)** — six-agent pipeline + universal contract drafting base + 10 case-type skill scaffolds + Stamp Act + Registration Act + Section 10 ICA + Suraj Lamp + DPDP + Arbitration disciplines
+- [x] **v0.1.0-alpha** — six-agent pipeline + universal contract drafting base + 10 case-type skill scaffolds + Stamp Act + Registration Act + Section 10 ICA + Suraj Lamp + DPDP + Arbitration disciplines
+- [x] **v0.2.3-alpha (current)** — transactional `reference.docx` (`build_reference_docx.py` + `fix_docx_tables.py`) + explicit per-agent `pair_md_to_docx.sh` output pairing
 - [ ] **v0.1.x** — bug fixes, clause-library deepening per case-type, citation-discipline refinements, State-Stamp-Act schedule expansion, language-register polish
 - [ ] **v0.x onward** — additional contract case-types (SaaS Subscription, MoU, Joint Venture, Distributorship, Franchise, Reseller, Settlement Agreement, Trust Deed, Pledge, Hypothecation, Indemnity, Guarantee, Family Settlement, Partition Deed, Codicil to Will, ESOP plan, Founder Agreement, Term Sheet, Share Subscription Agreement, Convertible Note, SAFE, Demand Promissory Note) — as community contributes
 - [ ] **v1.0.0** — Stable release after community-validated use across multiple States and contract types
@@ -411,9 +414,9 @@ This plugin is open source under MIT.
 
 ## Contact
 
-All inquiries and feedback via **GitHub Issues** on the project repository.
+All technical inquiries, bug reports, and feedback via **GitHub Issues** on the project repository (see `PRIVACY.md` for the publisher's privacy contact).
 
-This project does not have an email contact channel and **does not accept private legal-services inquiries through this repository**. No commercial engagement is offered through this plugin or its repository.
+This repository **does not accept private legal-services inquiries**. No commercial engagement is offered through this plugin or its repository.
 
 *(Future releases may introduce a commercial layer published under a separate corporate entity — at that point this section will be updated. v0.x.x is open-source-only infrastructure with no commercial channel.)*
 

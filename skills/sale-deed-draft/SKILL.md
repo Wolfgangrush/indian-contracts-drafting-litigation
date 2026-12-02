@@ -24,16 +24,16 @@ operative_clauses:
   - "Encumbrances — Vendor's warranty that the Property is free from all encumbrances, claims, demands, attachments, prior Agreements to Sell, mortgages, leases (or, if subsisting encumbrances, those are explicitly disclosed)"
   - "Title — Vendor warrants marketable title; standard title-warranty language; reference to title-search report"
   - "Documents Handed Over — chain-of-title documents, latest property tax receipts, electricity / water bills, NOC from society (where applicable), khata extract / mutation entry, encumbrance certificate"
-  - "Statutory Compliances — Section 269UA Income Tax Act 1961 (transfer-pricing notification, where applicable) + Section 194-IA Income Tax Act 1961 (TDS @ 1% if consideration ≥ ₹50 lakh; Vendee deducts and remits)"
+  - "Statutory Compliances — Section 285BA Income Tax Act 1961 (SFT reporting by registering authority for immovable property transactions ≥ ₹30 lakh) + Section 194-IA Income Tax Act 1961 (TDS @ 1% if consideration ≥ ₹50 lakh; Vendee deducts and remits)"
   - "Mutation — Vendor undertakes to assist in mutation in the records of the local revenue / municipal authorities"
-  - "Witnesses — TWO witnesses to attest under Section 54 TOPA"
+  - "Witnesses — TWO witnesses (standard conveyancing and registration practice; Section 54 TOPA requires a registered instrument)"
 mandatory_boilerplate:
   - dispute_resolution_arbitration   # arbitration is enforceable for civil claims arising from the sale; Vidya Drolia
   - governing_law
   - notices
   - severability
   - entire_agreement
-stamp_position: "Article 23 (Conveyance) of the applicable State Stamp Act — ad valorem on market value (Ready Reckoner) or consideration, whichever is higher. Typical range 5-7% + surcharge / cess. Concessional rates for women buyers, family transfers, agricultural land in some States."
+stamp_position: "{{applicable_article}} (Conveyance) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} — ad valorem on market value (Ready Reckoner) or consideration, whichever is higher (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/). Typical range 5-7% + surcharge / cess; concessional rates for women buyers, family transfers, or agricultural land in some States."
 registration_position: "COMPULSORILY REGISTRABLE under Section 17(1)(b) of the Registration Act 1908 read with Section 54 TOPA. Must be registered before the Sub-Registrar within the jurisdiction where the Property is situated, within 4 months of execution under Section 23 Registration Act 1908."
 ```
 

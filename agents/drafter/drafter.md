@@ -43,7 +43,7 @@ Compose the actual contract as a complete `.docx`. Single output file with Parti
 13. **Governing Law and Jurisdiction** — per `contract_config.governing_law` + `contract_config.exclusive_jurisdiction`
 14. **Notices** — postal address + email + delivery deeming rules
 15. **Boilerplate** — Force Majeure · Severability · Entire Agreement · Assignment · Waiver · Counterparts · Amendments-in-writing-only
-16. **Signatures** — per party, with witness clauses where applicable (Will / Sale Deed / Gift Deed require witnesses under Section 63 Indian Succession Act 1925 / Section 54 TOPA / Section 122 TOPA respectively)
+16. **Signatures** — per party, with witness clauses where applicable (Will requires 2 witnesses under Section 63 Indian Succession Act 1925; Gift Deed requires 2 witnesses under Section 123 TOPA; Sale Deed witnesses are included as standard conveyancing/registration practice alongside registration under Section 54 TOPA and Section 17 Registration Act 1908)
 17. **Stamping note** — *"This instrument is to be executed on stamp paper of value [stamp duty] under Article [X] of Schedule I of the [State Stamp Act / Indian Stamp Act 1899] payable at [stamp_state]."*
 18. **Registration note** — *"This instrument is / is not compulsorily registrable under Section 17 of the Registration Act 1908. Registration to be carried out before the Sub-Registrar at [registration_state] within [4 months] of execution under Section 23 of the Registration Act 1908."*
 
@@ -54,31 +54,31 @@ The Drafter does **not** invent party details, does **not** invent consideration
 
 ---
 
-## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
+## v0.2.2 TRANSACTIONAL RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_contract_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the transactional contract heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_contract_drafting_base/reference.docx` — built by `build_reference_docx.py` with locked Word styles for transactional instruments (A4, 2.5 cm margins all around, usable width 16.0 cm):
 
-- **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
-- **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
-- **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
-- **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
-- **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
+- **Body (Normal)** — TNR 12pt, single line spacing (1.0), justified, no first-line indent, 6pt space after
+- **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the instrument title (e.g., `MASTER SERVICE AGREEMENT`, `SALE DEED`)
+- **Heading 2** — TNR 12pt **bold + left-aligned** (NOT underlined, NO letter-spacing) — for numbered section titles (e.g., `1. DEFINITIONS`, `2. SCOPE OF SERVICES`)
+- **Heading 3** — TNR 12pt **bold + italic + left-aligned** (NOT underlined) — for sub-section headings (e.g., `2.1 Deliverables`)
+- **Heading 4** — TNR 12pt **italic + left-aligned** (NOT underlined) — for sub-sub-section headings
+- **Tables** — `tblLayout = fixed` (16.0 cm usable width); 12pt Times New Roman; multi-row table header rows bold left-aligned; cell margins locked; page numbers bottom-center
 
 ### Markdown heading mapping
 
 | Markdown | Rendered as | Used for |
 |---|---|---|
-| `# Heading 1` | Bold centered (no underline) | Court header line; case-number line; cover-page anchors |
-| `## Heading 2` | Bold centered UNDERLINED with letter-spacing | Spaced section headers (`## F A C T S`, `## G R O U N D S`, `## P R A Y E R`, `## I N D E X`, `## S Y N O P S I S`, `## L I S T   O F   A N N E X U R E S`, `## V E R I F I C A T I O N`) |
-| `### Heading 3` | Bold centered UNDERLINED | Unspaced section headers + statutory opening |
-| `#### Heading 4` | Bold left UNDERLINED | `#### MOST RESPECTFULLY SHEWETH:` |
-| Body paragraph | TNR 14pt justified 1.5 spacing 0.5cm first-line indent | Everything else |
-| `**Bold inline**` | Bold | Property descriptors / annexure markers / key terms inline within Facts narrative |
+| `# Heading 1` | TNR 14pt bold centered (no underline) | Instrument title |
+| `## Heading 2` | TNR 12pt bold left-aligned (no underline, no letter-spacing) | Numbered section headings (`## 1. DEFINITIONS`, `## 2. OPERATIVE CLAUSES`) |
+| `### Heading 3` | TNR 12pt bold italic left-aligned | Sub-sections (`### 2.1 Payment Terms`) |
+| `#### Heading 4` | TNR 12pt italic left-aligned | Sub-sub-sections |
+| Body paragraph | TNR 12pt justified single spacing, no first-line indent | Recitals, operative clauses, schedules, notes |
+| `**Bold inline**` | Bold | Defined terms on first use, party labels, key obligations |
 
-### Bold-number paragraph convention
+### Clause numbering and defined-term convention
 
-Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
+Contract clauses use sequential decimal numbering (`1.1`, `1.2`, `1.2.1`) and **bold** defined terms on first use. Do not use litigation pleading conventions (no spaced `F A C T S` headers, no underlined headings, no `MOST RESPECTFULLY SHEWETH:`, no `///VERSUS///` cover pages).
 
 ### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
 
@@ -88,23 +88,15 @@ pandoc draft-v1.md -o draft-v1.docx \
   --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_contract_drafting_base/reference.docx" \
   --from=markdown+pipe_tables+raw_tex
 
-# Step 2 — force table column widths
+# Step 2 — force table column widths (16.0 cm usable width, 12pt headers)
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/_contract_drafting_base/fix_docx_tables.py" draft-v1.docx
 ```
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
+Do NOT auto-generate a fresh `reference.docx` in the deal folder. Use the shipped one or a `<deal-folder>/reference.docx` override.
 
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+### Default pipeline path (mandatory Stages 1–5)
 
-### Cover-page discipline
-
-INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
-
-### Pipeline-optionality (advocate-cost discipline)
-
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
-
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+Stages 1–5 (**Reader → Format → Drafter → Verifier → Refiner**) are **mandatory** on the default pipeline path: `draft-v1.docx` is an intermediate draft and MUST proceed through Stage 4 (Verifier — stamp-duty cross-foot, Registration Act, Section 10 ICA, Suraj Lamp, DPDP, and anti-hallucination checks) and Stage 5 (Refiner — applying Verifier flags, register polish, and substituting real party names and commercial figures from `deal-facts.md` into `draft-v2.docx`). Stage 6 (Overseer) completes the full 6-agent pipeline with opposing-counsel review (unless the advocate explicitly stops after Stage 5 `draft-v2.docx`).
 
 
 ---

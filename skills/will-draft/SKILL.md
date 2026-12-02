@@ -23,9 +23,9 @@ operative_clauses:
   - "Trust Bequest — where beneficiary is minor / incapacitated, bequest to a trustee for benefit of beneficiary"
   - "Funeral and Cremation Wishes (optional)"
   - "Statement of Independent Will — 'this Will is made of my own free will, without coercion, undue influence, or fraud'"
-  - "Attestation — TWO witnesses, who in turn must witness the testator's signature and sign in the presence of the testator (Section 63 ISA + Section 68 BSA / Section 68 Indian Evidence Act 1872 for proof of execution)"
+  - "Attestation — TWO witnesses, who in turn must witness the testator's signature and sign in the presence of the testator (Section 63 ISA + Section 67 Bharatiya Sakshya Adhiniyam 2023 / Section 68 Indian Evidence Act 1872 for proof of execution)"
 mandatory_boilerplate: []      # Wills do not carry contract boilerplate; they are unilateral testamentary instruments
-stamp_position: "EXEMPT from stamp duty (Article 32 of Schedule I of the Indian Stamp Act 1899). No stamping required."
+stamp_position: "EXEMPT from stamp duty (verify any local/State schedule rules in the user-supplied State Stamp Act PDF in laws/ for {{contract_config.stamp_state}}). No stamping required."
 registration_position: "OPTIONAL (Section 18 Registration Act 1908). Registration is recommended for evidentiary value but is not compulsory. An unregistered Will is equally valid if duly executed and attested under Section 63 ISA."
 ```
 

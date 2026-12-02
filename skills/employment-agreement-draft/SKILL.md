@@ -43,7 +43,7 @@ mandatory_boilerplate:
   - notices
   - severability
   - entire_agreement
-stamp_position: "Article 5 (Agreement) — typically ₹100-500; some States have a specific Employment Contract article"
+stamp_position: "{{applicable_article}} (Agreement / Employment Contract) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/)"
 registration_position: "Not compulsorily registrable"
 ```
 

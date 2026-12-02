@@ -33,12 +33,12 @@ operative_clauses:
   - "Conflict between SHA and AoA — SHA prevails inter se the Parties; the Company shall procure that the AoA is amended to mirror the SHA's key terms"
 mandatory_boilerplate:
   - dispute_resolution_arbitration         # almost universally arbitration; seat typically Singapore / Mumbai / Delhi
-  - governing_law                          # Indian law for Indian-parties-only; often Singapore law + SIAC for foreign-investor deals (PASL Wind Solutions discipline)
+  - governing_law                          # Indian law for Indian-parties-only (two Indian parties may still choose a foreign seat per PASL Wind Solutions v. GE Power (2021) 7 SCC 1); foreign-investor deals may involve international commercial arbitration (e.g., SIAC)
   - notices
   - severability
   - entire_agreement
   - amendments_only_in_writing_and_with_supermajority_consent
-stamp_position: "Article 5 (Agreement) of the applicable State Stamp Act — typically ₹100-500. NOTE: separate Share Subscription Agreement, Share Purchase Agreement, and any pledge of shares attract their own stamp duty (Article 23 / Article 5)."
+stamp_position: "{{applicable_article}} (Agreement) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/). NOTE: separate Share Subscription Agreement, Share Purchase Agreement, and any pledge of shares attract their own stamp duty under the applicable State Stamp Act."
 registration_position: "Not compulsorily registrable. However, certain transfer restrictions are enforceable in private companies only if mirrored in AoA (Section 58(2) Companies Act 2013)."
 ```
 

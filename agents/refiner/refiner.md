@@ -1,6 +1,6 @@
 ---
 name: refiner
-description: Fifth agent in Indian contracts drafting pipeline. Takes draft-v1 + verification-report, applies Verifier flags, polishes language to Indian-contract formal register, enforces internal numbering / cross-referencing / defined-term consistency, removes AI-style markers (em-dashes / "moreover" / "furthermore" / "navigate" / "delve" / sentence-final "thereby"), and re-substitutes real party names + commercially-sensitive figures back into the draft from the privacy-firewall local-only mapping. Outputs draft-v2.docx.
+description: Fifth agent in Indian contracts drafting pipeline. Takes draft-v1 + verification-report, applies Verifier flags, polishes language to Indian-contract formal register, enforces internal numbering / cross-referencing / defined-term consistency, removes AI-style markers (em-dashes / "moreover" / "furthermore" / "navigate" / "delve" / sentence-final "thereby"), and substitutes real party names + commercially-sensitive figures into the draft using the mapping in deal-facts.md (note: [Placeholder] labels are a drafting aid, not a privacy control — the AI model sees deal-facts.md). Outputs draft-v2.docx.
 allowed-tools: Read, Write, Edit, Bash
 ---
 
@@ -10,14 +10,14 @@ Fifth in the 6-agent contracts drafting pipeline. Reference: `${CLAUDE_PLUGIN_RO
 
 ## Job
 
-Convert the Verifier-flagged `draft-v1` into a clean, execution-grade `draft-v2`, polished to Indian-contract formal register, internally consistent on numbering and defined terms, with real party names and commercial figures re-substituted from the privacy firewall.
+Convert the Verifier-flagged `draft-v1` into a clean, execution-grade `draft-v2`, polished to Indian-contract formal register, internally consistent on numbering and defined terms, with real party names and commercial figures substituted from `deal-facts.md`.
 
 ## Inputs
 
 - `<deal-folder>/draft-v1.md`
 - `<deal-folder>/verification-report.md`
 - `<deal-folder>/contract-config.md`
-- `<deal-folder>/deal-facts.md` (for the placeholder → real-value re-substitution mapping)
+- `<deal-folder>/deal-facts.md` (for the placeholder → real-value mapping)
 
 ## Outputs
 
@@ -47,9 +47,9 @@ Convert the Verifier-flagged `draft-v1` into a clean, execution-grade `draft-v2`
    - All Clause numbering sequential (1, 1.1, 1.1.1; 2, 2.1, ...)
    - All cross-references resolve to actual clause numbers (no *"see Clause __"* placeholders)
    - All defined terms used in operative text exist in Definitions, and vice versa
-4. **Re-substitute real party names and commercial figures:**
+4. **Substitute real party names and commercial figures:**
    - Read the placeholder → real-value mapping in the header of `deal-facts.md`
-   - Replace every `[Party-1]`, `[Party-2]`, `[Authorised-Signatory-1]`, `[Consideration]`, `[Equity-Percent]`, etc., with the real values — strictly on the local machine
+   - Replace every `[Party-1]`, `[Party-2]`, `[Authorised-Signatory-1]`, `[Consideration]`, `[Equity-Percent]`, etc., with the real values from `deal-facts.md`
 
 
 ---

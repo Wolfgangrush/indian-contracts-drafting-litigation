@@ -41,7 +41,7 @@ mandatory_boilerplate:
   - waiver
   - counterparts
   - amendments_in_writing
-stamp_position: "Article 5 (Agreement) of the applicable State Stamp Act — typically ₹100-500"
+stamp_position: "{{applicable_article}} (Agreement) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/)"
 registration_position: "Not compulsorily registrable"
 dpdp_position: "Likely triggered — verify in deal-facts"
 ```

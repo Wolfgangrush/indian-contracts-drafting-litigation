@@ -34,7 +34,7 @@ mandatory_boilerplate:
   - severability
   - entire_agreement
   - no_assignment_without_consent
-stamp_position: "Article 5 (Agreement) — typically ₹100-500"
+stamp_position: "{{applicable_article}} (Agreement) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/)"
 registration_position: "Not compulsorily registrable"
 ```
 

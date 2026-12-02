@@ -2,18 +2,22 @@
 
 Pandoc pipe-tables ignore the reference.docx's tblLayout=fixed lock for column
 widths and instead apportion widths based on the column-header text length —
-which produces narrow stacking columns (the v0.2.0 Index-table defect).
+which produces narrow stacking columns.
 
 This script opens the rendered .docx, walks every table, and applies the
-column-width profile that matches the table's column count:
+transactional contract column-width profile that matches the table's column
+count (for A4 with 2.5cm left/right margins = 16.0cm usable width):
 
-  5 columns  → Sr.No | Annx | Particulars   | Date | Pgs    → 8% / 8% / 60% / 14% / 10%
-  4 columns  → Sr.No |      | Particulars   | Date         → 10% / 10% / 65% / 15%
-  3 columns  → Sr.No | Particulars | Date                  → 10% / 75% / 15%
-  2 columns  → Dates | Events                              → 18% / 82%
+  5 columns  -> 8% / 38% / 22% / 16% / 16%
+  4 columns  -> 10% / 45% / 25% / 20%
+  3 columns  -> 12% / 58% / 30%
+  2 columns  -> 35% / 65%
+  1 column   -> 100%
 
-Also locks first-row bold + centered + vertically-centered cells across all
-tables. Run as the final step of the Drafter's pandoc conversion.
+For multi-row tables (more than 1 row), locks first-row bold + left-aligned +
+12pt Times New Roman + vertically-centered cells. Single-row tables (such as
+signature or key-value blocks) keep normal body styling without forcing bold
+header formatting.
 
 Usage:
     python3 fix_docx_tables.py <input.docx> [<output.docx>]
@@ -30,15 +34,15 @@ from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-# A4 usable width = 21cm - 4cm left - 2.5cm right = 14.5cm
-USABLE_WIDTH_CM = 14.5
+# A4 usable width = 21.0cm - 2.5cm left - 2.5cm right = 16.0cm (matches build_reference_docx.py)
+USABLE_WIDTH_CM = 16.0
 
-# Column-width profiles (proportions sum to 100)
+# Transactional contract column-width profiles (proportions sum to 100)
 PROFILES = {
-    5: [8, 8, 60, 14, 10],         # Sr.No | Annx | Particulars | Date | Pgs
-    4: [10, 10, 65, 15],           # Sr.No | Annx | Particulars | Date
-    3: [10, 75, 15],               # Sr.No | Particulars | Date
-    2: [18, 82],                   # Dates | Events
+    5: [8, 38, 22, 16, 16],
+    4: [10, 45, 25, 20],
+    3: [12, 58, 30],
+    2: [35, 65],
     1: [100],
 }
 
@@ -77,21 +81,21 @@ def set_column_widths(table, widths_cm):
 
 
 def lock_header_row(table):
-    """Make the first row bold + centered + vertically-centered."""
-    if not table.rows:
+    """Make the first row bold + left-aligned + 12pt TNR on multi-row tables."""
+    if len(table.rows) <= 1:
         return
     hdr_row = table.rows[0]
     for cell in hdr_row.cells:
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         for paragraph in cell.paragraphs:
-            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
             paragraph.paragraph_format.first_line_indent = Cm(0)
             for run in paragraph.runs:
                 run.bold = True
                 if not run.font.name:
                     run.font.name = "Times New Roman"
                 if not run.font.size:
-                    run.font.size = Pt(14)
+                    run.font.size = Pt(12)
 
 
 def lock_all_cells(table):

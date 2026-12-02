@@ -22,7 +22,7 @@ This plugin contains the following categories of content, and **only** the follo
 
 (e) **Generic placeholders** — every variable in every template is a placeholder (`[Party-1]`, `[Party-2]`, `[Authorised-Signatory-1]`, `[Consideration]`, `[Equity-Percent]`, `[Defined Term]`, `[Date]`, `[Place]`, `[Schedule of Property]`). No placeholder is filled with any specific deal, party, consideration figure, equity split, or identifying information.
 
-(f) **Anti-hallucination and privacy-firewall workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a deal folder supplied by the user. The plugin itself contains no deal folder. The Reader substitutes every party name, key person, and commercially-sensitive figure with placeholders before downstream AI processing.
+(f) **Anti-hallucination and placeholder-labelling workflow** — six agents (Reader, Format, Drafter, Verifier, Refiner, Overseer) that operate on a deal folder supplied by the user. The plugin itself contains no deal folder. Any `[Placeholder]` labels created by Reader in `deal-facts.md` are a drafting aid, NOT a privacy control — loaded documents and `deal-facts.md` are sent to the AI model you use (Claude or Gemini), which sees real names, numbers, and figures unless the user manually removes or masks identifiers beforehand (e.g., by hand using `pseudonymisation-gateway`).
 
 ---
 
@@ -42,7 +42,7 @@ This plugin does **not** contain any of the following, and has never contained a
 
 (f) **No client list, no chamber list, no associate list, no opposing-counsel list, no judge-specific intelligence.**
 
-(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync.** The plugin runs entirely on the user's machine. The author receives no information about who installs the plugin, who uses it, on what deals, with what consideration, with what outcomes.
+(g) **No tracking, no telemetry, no analytics, no opt-in error reporting, no login, no account, no cloud sync.** The plugin runs locally in the user's CLI/editor and sends no data to the author (though the documents you load are sent to the AI model provider you use — Claude or Gemini). The author receives no information about who installs the plugin, who uses it, on what deals, with what consideration, with what outcomes.
 
 ---
 

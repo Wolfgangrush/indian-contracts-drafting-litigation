@@ -2,7 +2,7 @@
 
 > The same `indian-contracts-drafting` pipeline you know, now invokable from Gemini CLI. **Same 6-agent pipeline. Same canonical agent specs. Same filing-grade output. Different LLM brain.**
 
-**Version:** Gemini port 2026-05-24 · **License:** MIT · **Publisher:** wolfgang_rush
+**Version:** v0.2.3-alpha (Gemini port 2026-05-25) · **License:** MIT · **Publisher:** wolfgang_rush
 
 ---
 
@@ -12,7 +12,7 @@
 indian-contracts-drafting/
 ├── .claude-plugin/                  ← Claude plugin manifest (unchanged)
 ├── agents/                          ← Canonical 6-agent specs (unchanged · single source of truth)
-├── skills/ (contract-type templates)                   ← case-type templates (unchanged)
+├── skills/                          ← case-type templates (unchanged)
 ├── .gemini/                         ← NEW
 │   └── commands/
 │       ├── reader.toml · format.toml · drafter.toml
@@ -22,19 +22,21 @@ indian-contracts-drafting/
 └── README_GEMINI.md                 ← NEW · this file
 ```
 
-Each Gemini command reads its canonical spec from `agents/<name>/<name>.md` via shell injection at call time — `.md` files remain the single source of truth.
+Each Gemini command reads its canonical spec from `agents/<name>/<name>.md` via shell injection at call time — `.md` files remain the single source of truth. Because Gemini CLI does not set `${CLAUDE_PLUGIN_ROOT}`, run `.docx` pairing from the plugin root via `bash skills/_contract_drafting_base/pair_md_to_docx.sh <file.md>` (or `export CLAUDE_PLUGIN_ROOT="$(pwd)"` before launching `gemini`).
 
 ---
 
 ## Install — 4 steps
 
-### Step 1 — Install Gemini CLI
+### Step 1 — Install Gemini CLI and `.docx` rendering prerequisites
 
-Requires Node.js 20+ ([download](https://nodejs.org/)).
+Requires Node.js 20+ ([download](https://nodejs.org/)), `pandoc`, and `python3` with `python-docx`:
 
 ```bash
 npm install -g @google/gemini-cli
 gemini --version
+pip install -r requirements.txt    # installs python-docx
+# Also install pandoc via your OS package manager (e.g., brew install pandoc / apt install pandoc)
 ```
 
 ### Step 2 — Set your API key
@@ -48,13 +50,14 @@ echo 'export GEMINI_API_KEY="paste-your-key-here"' >> ~/.zshrc
 source ~/.zshrc
 ```
 
-### Step 3 — Prepare your case folder
+### Step 3 — Prepare your deal folder
 
 ```
-<case-folder>/
-├── contract-config.md           ← advocate-supplied (required)
-├── laws/                            ← put required statute PDFs here
-└── <documents>.pdf                  ← case documents
+<deal-folder>/
+├── contract-config.md               ← advocate-supplied (required)
+├── inputs/
+│   └── <documents>.pdf              ← deal documents
+└── laws/                            ← put required statute PDFs here
 ```
 
 ### Step 4 — Launch Gemini CLI from the plugin folder
@@ -72,7 +75,7 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 | Command | Stage | Output |
 |---|---|---|
-| `/reader <folder>` | 1 | `case-facts.md` |
+| `/reader <folder>` | 1 | `deal-facts.md` |
 | `/format <folder>` | 2 | `format-shell.md` |
 | `/drafter <folder>` | 3 | `draft-v1.docx` |
 | `/verifier <folder>` | 4 | `verification-report.md` |
@@ -84,6 +87,9 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 ## Privacy
 
+- Deal documents you load are sent to the AI model you use (Gemini or Claude), and the model sees real names, numbers, and figures.
+- `[Placeholder]` labels in `deal-facts.md` are a **drafting aid only, NOT a privacy control**.
+- If confidentiality requires it, remove or mask client identifiers before loading documents (as an optional manual step, you can use the separate [pseudonymisation-gateway](https://github.com/Wolfgangrush/pseudonymisation-gateway) repository by hand).
 - ✅ **Gemini paid tier** → templates, study, public-record / consented matters
 - ✅ **Local Ollama** (via parent `ailawfirm-india` CLI) → real client matters under BCI Rule 17
 - ❌ **Gemini free tier** → never for client work
@@ -95,7 +101,7 @@ Gemini auto-loads `GEMINI.md` + all 7 slash commands.
 
 **Forum:** Transactional documents — no forum (governing-law / arbitration-seat / exclusive-jurisdiction clauses parametrised via contract-config)
 
-**Case types covered:** Sale Agreement · Service Agreement · NDA · Employment Agreement · Shareholders Agreement · LLP Agreement · Lease Deed · Power of Attorney · Will · Gift Deed · Settlement Deed · Master Services Agreement · Franchise Agreement · Joint Venture Agreement · Slump Sale Agreement
+**Case types covered (10 skills):** Commercial Service Agreement / MSA (`commercial-service-agreement-draft`) · Non-Disclosure Agreement (`nda-draft`) · Employment / Independent Contractor Agreement (`employment-agreement-draft`) · Lease Deed / Leave & License (`lease-deed-draft`) · Sale Deed (`sale-deed-draft`) · General / Special Power of Attorney (`gpa-spa-draft`) · Shareholders Agreement (`shareholders-agreement-draft`) · Last Will and Testament (`will-draft`) · Loan Agreement (`loan-agreement-draft`) · Arbitration Clause / Agreement (`arbitration-clause-draft`)
 
 ---
 

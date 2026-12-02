@@ -30,7 +30,7 @@ mandatory_boilerplate:
   - notices
   - severability
   - entire_agreement
-stamp_position: "Article 48 (Power of Attorney) of the applicable State Stamp Act. GPA: typically ₹500-1000 (nominal). SPA: similar. CAUTION: most amended State Stamp Acts now provide that a GPA executed for consideration AND with delivery of possession of immovable property attracts the SAME stamp duty as a Conveyance Deed (5-7% ad valorem) — to close the Suraj Lamp loophole at the stamp stage."
+stamp_position: "{{applicable_article}} (Power of Attorney) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/). GPA/SPA is typically nominal, CAUTION: most amended State Stamp Acts provide that a GPA executed for consideration AND with delivery of possession of immovable property attracts Conveyance-level ad valorem stamp duty — closing the Suraj Lamp loophole at the stamp stage."
 registration_position: "GPA / SPA — generally not compulsorily registrable. However: if the GPA is in respect of immovable property AND is to be used to act on behalf of the Principal in dealings with that property, registration is required in certain States. Always verify."
 notarisation_requirement: "Notarisation strongly recommended; many authorities (Sub-Registrars, banks) require notarised GPA/SPA. For use abroad — apostille under the Hague Apostille Convention 1961 OR consular attestation, depending on country of use."
 ```

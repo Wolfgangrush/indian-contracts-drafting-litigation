@@ -35,7 +35,7 @@ operative_clauses_ll:
   - "Revocation — Licensor's right to revoke per Section 60 Easements Act"
   - "No Tenancy Right — explicit declaration that the Agreement does not create any tenancy / lease / sub-tenancy"
   - "Police Verification — Licensee's police verification (mandatory in many cities)"
-  - "Stamp — Article 36 of the applicable State Stamp Act (Maharashtra: 0.25% of total license fees + deposit)"
+  - "Stamp — {{applicable_article}} (Leave & License) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/)"
 mandatory_boilerplate:
   - dispute_resolution_arbitration
   - governing_law
@@ -43,8 +43,8 @@ mandatory_boilerplate:
   - force_majeure
   - severability
   - entire_agreement
-stamp_position_lease: "Article 36 (Lease) of the applicable State Stamp Act — ad valorem on average annual rent + premium, depending on lease period"
-stamp_position_ll: "Article 36(L) (Leave & License) of the applicable State Stamp Act — 0.25% of total license fees + deposit, in Maharashtra"
+stamp_position_lease: "{{applicable_article}} (Lease) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} — ad valorem on average annual rent + premium, depending on lease period (verify exact Article number and rate in the user-supplied State Stamp Act PDF in laws/)"
+stamp_position_ll: "{{applicable_article}} (Leave & License) under Schedule I of the applicable State Stamp Act for {{contract_config.stamp_state}} — verify exact Article number and rate (e.g., Maharashtra has a separate Leave & License article) in the user-supplied State Stamp Act PDF in laws/"
 registration_position_lease: "Compulsorily registrable if term > 1 year OR reserves yearly rent (Section 17(1)(d) Registration Act 1908)"
 registration_position_ll: "In Maharashtra (since 2000 amendment): Leave & License > 11 months is compulsorily registrable under Section 55 of the Maharashtra Rent Control Act 1999. Other States: check specifics."
 ```
