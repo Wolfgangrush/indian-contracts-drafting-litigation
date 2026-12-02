@@ -27,7 +27,7 @@ jobs:
           if errors:
               print(\"\n\".join(errors))
               sys.exit(1)
-          print(f\"✔ plugin.json valid: {p[\"name\"]}@{p[\"version\"]}\")
+          print(f\"✔ plugin.json valid: {p['name']}@{p['version']}\")
           "
       - name: Set up Python
         uses: actions/setup-python@v5
