@@ -17,10 +17,10 @@ If empty, ask: "Which case folder? (provide path)"
 
 | Stage | Agent | Input | Output |
 |-------|-------|-------|--------|
-| 1 | Reader | case folder + laws/ subfolder | case-facts.md |
-| 2 | Format | case-facts.md + contract-config.md | format-shell.md |
-| 3 | Drafter | case-facts.md + format-shell.md | draft-v1.docx |
-| 4 | Verifier | draft-v1.docx + case-facts.md | verification-report.md |
+| 1 | Reader | deal folder + laws/ subfolder | deal-facts.md |
+| 2 | Format | deal-facts.md + contract-config.md | format-shell.md |
+| 3 | Drafter | deal-facts.md + format-shell.md | draft-v1.docx |
+| 4 | Verifier | draft-v1.docx + deal-facts.md | verification-report.md |
 | 5 | Refiner | draft-v1.docx + verification-report.md | draft-v2.docx |
 | 6 | Overseer | draft-v2.docx (opposing-counsel lens) | opposing-notes.md + final-draft.docx |
 
@@ -29,8 +29,8 @@ If empty, ask: "Which case folder? (provide path)"
 Run each stage by invoking the matching slash command in sequence. STOP conditions:
 - Reader: missing required law PDF → STOP, ask user to supply
 - Format: contract-config.md missing or incomplete → STOP
-- Verifier: hallucinated dates / fabricated citations / orphan annexures detected → STOP, re-run Drafter with corrections
-- Overseer: attackable defect in prayer / contradictory facts / missing limb of argument → flag for user review
+- Verifier: fabricated party/date/consideration details, mis-cited sections, orphan defined terms, or stamp / registration / Section 10 ICA / DPDP / arbitration defects detected → STOP, re-run Drafter with corrections
+- Overseer: asymmetric clauses / attackable indemnity or liability carve-outs / missing reps, termination triggers, IP-assignment, or DPDP flowdowns / stamp or registration discipline failures → flag for user review
 
 ## Forum / jurisdiction context
 
@@ -45,8 +45,8 @@ Run each stage by invoking the matching slash command in sequence. STOP conditio
 
 ## Output discipline (every stage)
 
-- AI-drafted. Verify before filing.
+- AI-drafted. Verify before execution, stamping, or registration.
 - Advocate retains full professional responsibility under Advocates Act 1961.
-- Every citation verified on SCC OnLine / Manupatra / IndianKanoon before inclusion.
-- Every statutory section verified pre/post 1 July 2024 (BNS / BNSS / BSA transition).
+- Every statutory section, stamp-duty rate, and registration requirement verified against the official statute and State Stamp Act PDF in `laws/` (and any case citation in explanatory notes verified against user-supplied sources) before inclusion.
+- Every statutory section verified against the current Act in force (including Indian Contract Act 1872, Transfer of Property Act 1882, Registration Act 1908, applicable State Stamp Act, Arbitration and Conciliation Act 1996, DPDP Act 2023, and Evidence Act 1872 → BSA 2023 for electronic records).
 """
